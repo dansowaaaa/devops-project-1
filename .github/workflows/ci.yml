@@ -1,12 +1,13 @@
 
 
+
 name: CI
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, development]
 
 permissions:
   contents: read
@@ -19,6 +20,9 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+
+    env:
+      VITE_API_BASE_URL: /api/v1
 
     steps:
       - name: Checkout repository
