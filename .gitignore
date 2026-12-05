@@ -1,8 +1,33 @@
+
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+
+# Environment variables and secrets
 .env
-.aws
+.env.*
+!.env.example
+
+# AWS credentials
+.aws/
+
+# Logs and test output
 *.log
 coverage/
+
+# Operating system and TypeScript files
 .DS_Store
 *.tsbuildinfo
+
+# Terraform local files and state
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+# Local Terraform backups
+terraform-backups/
