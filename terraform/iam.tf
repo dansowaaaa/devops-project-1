@@ -1,4 +1,5 @@
 
+
 resource "aws_iam_role" "ec2_ssm_role" {
   name = "${var.project_name}-ec2-ssm-role"
 
@@ -43,9 +44,7 @@ resource "aws_iam_role" "github_actions" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        }
-        StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:dansowaaaa/devops-project-1:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "repo:dansowaaaa@347944105/devops-project-1@1484667583:ref:refs/heads/main"
         }
       }
     }]
