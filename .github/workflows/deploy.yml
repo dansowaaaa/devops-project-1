@@ -1,6 +1,4 @@
 
-
-
 name: Deploy
 
 on:
@@ -22,7 +20,7 @@ concurrency:
 env:
   AWS_REGION: us-east-1
   EC2_INSTANCE_ID: i-06ec70aa6fe645e21
-  EC2_PUBLIC_IP: 100.57.173.191
+  EC2_PUBLIC_IP: 44.193.6.253
   S3_BUCKET: dansowaa-auth-frontend-604598162435
   CLOUDFRONT_DISTRIBUTION_ID: E2A0LIWFVWQ3K7
 
@@ -94,10 +92,10 @@ jobs:
             echo "Deployment failed. Restoring previous version: $PREVIOUS_SHA"
 
             git checkout --detach "$PREVIOUS_SHA"
-            cd backend
+            cd "$REPO_DIR/backend"
 
             npm ci
-            npx prisma generate
+            npm run prisma:generate
             npm run build
 
             sudo systemctl restart dansowaa-auth
@@ -113,17 +111,20 @@ jobs:
           git fetch origin main
           git checkout --detach "$TARGET_SHA"
 
-          cd backend
+          cd "$REPO_DIR/backend"
 
           npm ci
-          npx prisma generate
-          npx prisma migrate deploy
+          npm run prisma:generate
+
+          node -e "require('@prisma/client'); console.log('Prisma Client loaded successfully')"
+
           npm run build
 
           sudo systemctl restart dansowaa-auth
           sleep 5
 
-          curl --fail http://localhost:4000/health
+          curl --fail --retry 5 --retry-delay 3 \
+            http://localhost:4000/health
 
           trap - ERR
 
@@ -135,7 +136,7 @@ jobs:
           REMOTE_COMMAND="${REMOTE_COMMAND/REPLACE_WITH_DEPLOY_SHA/$DEPLOY_SHA}"
 
           PARAMETERS=$(jq -n --arg command "$REMOTE_COMMAND" \
-            '{commands: [$command]}')
+            '{commands: [$command], executionTimeout: ["3600"]}')
 
           COMMAND_ID=$(aws ssm send-command \
             --instance-ids "$EC2_INSTANCE_ID" \
@@ -152,7 +153,7 @@ jobs:
           COMMAND_ID="${{ steps.backend.outputs.command_id }}"
           STATUS="Pending"
 
-          for attempt in {1..120}; do
+          for attempt in {1..750}; do
             STATUS=$(aws ssm get-command-invocation \
               --command-id "$COMMAND_ID" \
               --instance-id "$EC2_INSTANCE_ID" \
